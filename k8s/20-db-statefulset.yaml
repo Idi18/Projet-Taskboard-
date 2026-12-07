@@ -1,5 +1,5 @@
 # StatefulSet PostgreSQL - TaskBoard
-# Exigences DB-1, DB-2, DB-4, DB-5 et K8S-5
+# Exigences DB-1, DB-2, DB-4, DB-5, K8S-5 et bonus DB-7
 
 apiVersion: apps/v1
 kind: StatefulSet
@@ -65,6 +65,20 @@ spec:
             - name: db-init-scripts
               mountPath: /docker-entrypoint-initdb.d
               readOnly: true
+
+          # Bonus DB-7 : la base n'est déclarée prête que si PostgreSQL
+          # accepte les connexions. Tant qu'elle ne l'est pas, le Service db
+          # ne lui envoie aucun trafic.
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 6
 
           resources:
             requests:

@@ -24,7 +24,8 @@ services:
 
   web:
     build: ./app
-    image: taskboard-web:1.0.0
+    # tag distinct : evite d'ecraser les images 1.0.0 / 1.1.0 utilisees par Kubernetes
+    image: taskboard-web:dev
     environment:
       DB_HOST: db
       DB_PORT: "5432"
